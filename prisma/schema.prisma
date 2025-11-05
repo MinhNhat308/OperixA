@@ -1,0 +1,38 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlserver"
+  url      = env("DATABASE_URL")
+}
+
+// Bảng User - Người dùng hệ thống
+model User {
+  id        String   @id @default(uuid()) @db.UniqueIdentifier
+  name      String
+  email     String   @unique
+  password  String
+  role      String   @default("USER") // SUPER_ADMIN, ADMIN, STAFF, USER
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  @@map("User")
+}
+
+// Bảng RegistrationKey - Mã đăng ký
+model RegistrationKey {
+  id          String    @id @default(uuid()) @db.UniqueIdentifier
+  key         String    @unique // Mã key random
+  role        String    @default("USER") // Role sẽ được gán
+  maxUses     Int       @default(1) // Số lần sử dụng tối đa
+  usedCount   Int       @default(0) // Số lần đã sử dụng
+  isActive    Boolean   @default(true) // Key còn active không
+  expiresAt   DateTime? // Thời gian hết hạn (null = không hết hạn)
+  createdBy   String    @db.UniqueIdentifier // Admin ID tạo key
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  
+  @@map("RegistrationKey")
+}
